@@ -60,6 +60,7 @@ export default function Home() {
   const [link, setLink] = useState('');
   const [ageGroup, setAgeGroup] = useState('Ages 4–6');
   const [category, setCategory] = useState('Canva Deck');
+  const [customCategory, setCustomCategory] = useState('');
   const [creatorName, setCreatorName] = useState('');
   const [notes, setNotes] = useState('');
   const [postMsg, setPostMsg] = useState('');
@@ -137,12 +138,14 @@ export default function Home() {
     e.preventDefault();
     setPostMsg('');
     if (!user) return;
+    const finalCategory =
+      category === 'Other' ? customCategory.trim() || 'Other' : category;
     const { error } = await supabase.from('resources').insert([
       {
         title,
         link,
         age_group: ageGroup,
-        category,
+        category: finalCategory,
         creator_name: creatorName || 'Student Tutor',
         notes: notes.trim() || null,
         upvotes: 0,
@@ -154,6 +157,8 @@ export default function Home() {
     } else {
       setTitle('');
       setLink('');
+      setCategory('Canva Deck');
+      setCustomCategory('');
       setNotes('');
       setDrawerOpen(false);
       fetchResources();
@@ -201,6 +206,7 @@ export default function Home() {
       if (host.includes('canva')) return 'Canva';
       if (host.includes('docs.google')) return 'Google Slides';
       if (host.includes('kahoot')) return 'Kahoot';
+      if (host.includes('youtube') || host.includes('youtu.be')) return 'YouTube';
       return host;
     } catch {
       return 'Open Link';
@@ -212,7 +218,7 @@ export default function Home() {
     'Canva Deck': 'bg-[#4D7C57]',
     'Interactive Game': 'bg-[#C84B31]',
     Icebreaker: 'bg-[#4C72B0]',
-    Worksheet: 'bg-[#E08238]',
+    'YouTube Video': 'bg-[#E08238]',
   };
 
   return (
@@ -330,7 +336,7 @@ export default function Home() {
               <span className="text-[11px] uppercase tracking-widest text-[#4C72B0] mr-1.5 font-bold">
                 Format:
               </span>
-              {['All', 'Canva Deck', 'Interactive Game', 'Icebreaker'].map((cat) => {
+              {['All', 'Canva Deck', 'Interactive Game', 'Icebreaker', 'YouTube Video'].map((cat) => {
                 const active = filterCategory === cat;
                 const spot = categorySpotColor[cat];
                 return (
@@ -436,7 +442,7 @@ export default function Home() {
                   <input
                     required
                     type="url"
-                    placeholder="Link (Canva, Google Slides, Kahoot...)"
+                    placeholder="Link (Canva, Google Slides, YouTube...)"
                     value={link}
                     onChange={(e) => setLink(e.target.value)}
                     className="bg-white border-2 border-[#1E1D1B] px-3.5 py-2 text-xs focus:outline-none"
@@ -459,8 +465,18 @@ export default function Home() {
                     <option>Canva Deck</option>
                     <option>Interactive Game</option>
                     <option>Icebreaker</option>
-                    <option>Worksheet</option>
+                    <option>YouTube Video</option>
+                    <option value="Other">Other (Type your own...)</option>
                   </select>
+                  {category === 'Other' && (
+                    <input
+                      required
+                      placeholder="Enter custom format (e.g., Kahoot, Quizlet, Song)"
+                      value={customCategory}
+                      onChange={(e) => setCustomCategory(e.target.value)}
+                      className="bg-white border-2 border-[#1E1D1B] px-3.5 py-2 text-xs sm:col-span-2 focus:outline-none"
+                    />
+                  )}
                   <textarea
                     rows={2}
                     placeholder="Quick note — pacing tips or prep needed (optional)"
