@@ -25,8 +25,8 @@ const caveat = Caveat({
 });
 
 export const metadata: Metadata = {
-  title: 'Tutor Archive — Botanical ESL Folio',
-  description: 'A living archive of ESL lesson decks, warm-up games, and margin notes.',
+  title: 'Tutor Archive',
+  description: 'Find and share teaching materials for your next lesson.',
 };
 
 export default function RootLayout({
